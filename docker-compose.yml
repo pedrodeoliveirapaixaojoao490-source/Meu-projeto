@@ -1,0 +1,47 @@
+# Jogo, banco e HTTPS em uma máquina só.
+#   docker compose --env-file .env.hospedagem up -d --build
+services:
+  jogo:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: https://${DOMINIO:?defina DOMINIO}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://carcara:${SENHA_BANCO:?defina SENHA_BANCO}@banco:5432/carcara
+      GAME_SECRET: ${GAME_SECRET:?defina GAME_SECRET}
+    depends_on:
+      banco:
+        condition: service_healthy
+
+  banco:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: carcara
+      POSTGRES_PASSWORD: ${SENHA_BANCO}
+      POSTGRES_DB: carcara
+    volumes:
+      - dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U carcara"]
+      interval: 5s
+      retries: 12
+
+  https:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMINIO: ${DOMINIO}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificados:/data
+    depends_on:
+      - jogo
+
+volumes:
+  dados:
+  certificados:

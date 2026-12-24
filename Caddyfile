@@ -1,0 +1,5 @@
+# Certificado HTTPS automático; WebSocket passa sem configuração extra.
+{$DOMINIO} {
+	encode zstd gzip
+	reverse_proxy jogo:3000
+}

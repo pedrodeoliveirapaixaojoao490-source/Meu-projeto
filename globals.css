@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+/* Paleta de folheto de cordel: tinta, papel e as cores da gráfica. */
+@theme {
+  --color-ink: #1c1511;
+  --color-ink2: #2d231b;
+  --color-ink3: #463629;
+  --color-paper: #f2e5c6;
+  --color-paper2: #dccaa1;
+  --color-dim: #c2b08d;
+  --color-urucum: #d93d1a;
+  --color-urucum2: #ab2c0f;
+  --color-ipe: #f3b526;
+  --color-anil: #2b5ca0;
+  --color-folha: #3c8a57;
+  --color-ceu: #8fc0d6;
+  --color-rosa: #eca6bd;
+  --font-display: var(--font-londrina), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+}
+
+/* Recorte de goiva: nenhum canto é reto nem redondo. */
+@utility cut {
+  clip-path: polygon(0 4px, 6px 0, calc(100% - 4px) 1px, 100% 7px, calc(100% - 1px) calc(100% - 5px), calc(100% - 8px) 100%, 4px calc(100% - 1px), 1px calc(100% - 7px));
+}
+@utility cut-l {
+  clip-path: polygon(0 9px, 13px 0, calc(100% - 9px) 2px, 100% 15px, calc(100% - 3px) calc(100% - 11px), calc(100% - 17px) 100%, 9px calc(100% - 2px), 2px calc(100% - 15px));
+}
+/* Dentes de xilogravura na borda de um bloco. */
+@utility teeth {
+  height: 8px;
+  background: conic-gradient(from -45deg at 50% 100%, var(--teeth, var(--color-paper)) 90deg, transparent 0) 0 0 / 13px 8px repeat-x;
+}
+/* Veio de madeira quase invisível nas chapas de tinta. */
+@utility grain {
+  background-image: repeating-linear-gradient(93deg, rgb(255 232 190 / 0.028) 0 1px, transparent 1px 5px), repeating-linear-gradient(88deg, rgb(0 0 0 / 0.12) 0 1px, transparent 1px 11px);
+}
+/* Letras entalhadas do título. */
+@utility carved {
+  color: transparent;
+  background: repeating-linear-gradient(98deg, transparent 0 0.17em, var(--carve, var(--color-ink)) 0.17em 0.182em, transparent 0.182em 0.31em), var(--face, var(--color-paper));
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+@utility print {
+  filter: drop-shadow(0.05em 0.055em 0 var(--drop, var(--color-urucum)));
+}
+@utility scroll-ink {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-ink3) transparent;
+}
+/* Sombra de texto para ler sobre qualquer cenário. */
+@utility lit {
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.85), 0 0 6px rgb(0 0 0 / 0.55);
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+input {
+  user-select: text;
+  -webkit-user-select: text;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+/* o recorte esconderia um contorno externo: o foco vai por dentro */
+:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 3px var(--color-ipe);
+}
+
+/* Aviso de orientação: celular em pé não joga. */
+.guard {
+  display: none;
+}
+@media (orientation: portrait) and (pointer: coarse) {
+  .guard {
+    display: grid;
+  }
+}
+
+@keyframes tilt {
+  0%, 35% { transform: rotate(0); }
+  60%, 90% { transform: rotate(-90deg); }
+  100% { transform: rotate(0); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+}
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(28px); }
+}
+@keyframes stamp {
+  0% { opacity: 0; transform: scale(1.5) rotate(-3deg); }
+  60% { opacity: 1; transform: scale(0.97) rotate(-1deg); }
+  100% { transform: scale(1) rotate(-1deg); }
+}
+@keyframes hit {
+  0% { opacity: 1; transform: scale(1.45); }
+  100% { opacity: 0; transform: scale(1); }
+}
+@keyframes fade-out {
+  0%, 60% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes banner {
+  0% { opacity: 0; transform: translateY(-8px); }
+  10%, 80% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+@keyframes pulse-edge {
+  50% { opacity: 0.45; }
+}
+@keyframes dmg {
+  0% { opacity: 1; transform: translateY(0) scale(1.25); }
+  30% { transform: translateY(-10px) scale(1); }
+  100% { opacity: 0; transform: translateY(-40px); }
+}
+.anim-dmg { animation: dmg 0.75s ease-out forwards; }
+.anim-rise { animation: rise 0.35s ease-out both; }
+.anim-slide { animation: slide-in 0.28s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+.anim-stamp { animation: stamp 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.anim-hit { animation: hit 0.28s ease-out forwards; }
+.anim-fade { animation: fade-out 1.1s linear forwards; }
+.anim-banner { animation: banner 3.4s ease-out forwards; }
+.anim-edge { animation: pulse-edge 1.1s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-rise, .anim-slide, .anim-stamp, .anim-edge { animation: none; }
+}
